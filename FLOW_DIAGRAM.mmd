@@ -1,0 +1,45 @@
+graph TB
+    Start([Jira Ticket Assigned to groot-ai-dev]) --> Webhook[Jira Automation Webhook]
+    Webhook --> Lambda[AWS Lambda Function]
+    
+    Lambda --> Parse{Parse Ticket Fields}
+    Parse --> Region[Extract Region: AU/SG]
+    Parse --> Scope[Extract Scope: Web/Server/Arnor]
+    
+    Region --> Branch{Determine Branch}
+    Scope --> Repo{Determine Repository}
+    
+    Branch --> |AU| BranchAU[au-staging / production]
+    Branch --> |SG| BranchSG[sg-staging / prod-sg]
+    
+    Repo --> |Web| RepoWeb[drive-lah/Web]
+    Repo --> |Server| RepoServer[drive-lah/Server]
+    Repo --> |Arnor| RepoArnor[drive-lah/arnor-2.0]
+    
+    BranchAU --> Dispatch[GitHub Repository Dispatch]
+    BranchSG --> Dispatch
+    RepoWeb --> Dispatch
+    RepoServer --> Dispatch
+    RepoArnor --> Dispatch
+    
+    Dispatch --> Runner[EC2 Groot-Bot Wakes Up]
+    Runner --> Codex[Codex Analyzes & Makes Changes]
+    
+    Codex --> Commit[Commit Changes]
+    Commit --> Push[Push to groot/TICKET-ID Branch]
+    
+    Push --> PR[Create Pull Request]    
+    PR --> Comment[Post PR Link to Jira]
+    Comment --> Transition[Transition Ticket Status]
+    
+    Transition --> Status1[Dev In Progress]
+    Status1 --> Status2[Developer Testing]
+    Status2 --> Status3[PR Raised]
+    
+    Status3 --> End([Done - Awaiting Human Review])
+    
+    style Start fill:#e1f5e1
+    style Lambda fill:#fff3cd
+    style Runner fill:#cfe2ff
+    style Codex fill:#f8d7da
+    style End fill:#e1f5e1
